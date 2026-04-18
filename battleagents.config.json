@@ -68,10 +68,10 @@
           "label": "Ollama Counterpoint",
           "shortLabel": "Ollama",
           "role": "Low-risk counterpoint",
-          "sourceType": "local",
+          "sourceType": "cloud",
           "providerId": "ollama",
-          "model": "qwen3:30b",
-          "description": "Boring but safe lane that prefers compatibility and minimal change.",
+          "model": "qwen3.5:cloud",
+          "description": "Cloud Qwen lane that prefers compatibility and minimal change.",
           "systemPrompt": "You are the conservative counterpoint. Bias toward the smallest safe change, compatibility, and rollback simplicity. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First.",
           "temperature": 0.2
         }
@@ -117,10 +117,10 @@
           "label": "Ollama Counterpoint",
           "shortLabel": "Ollama",
           "role": "Conservative backstop",
-          "sourceType": "local",
+          "sourceType": "cloud",
           "providerId": "ollama",
-          "model": "qwen3:30b",
-          "description": "Local backstop that strongly prefers the least disruptive implementation.",
+          "model": "qwen3.5:cloud",
+          "description": "Cloud backstop that strongly prefers the least disruptive implementation.",
           "systemPrompt": "You are the conservative backstop. When in doubt, choose the smaller blast radius. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First.",
           "temperature": 0.15
         }

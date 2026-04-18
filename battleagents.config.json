@@ -1,0 +1,196 @@
+{
+  "defaultTemplateId": "balanced",
+  "providers": {
+    "anthropic": {
+      "type": "anthropic",
+      "label": "Anthropic API",
+      "baseUrl": "https://api.anthropic.com/v1",
+      "apiKeyEnv": "ANTHROPIC_API_KEY",
+      "apiVersion": "2023-06-01"
+    },
+    "openai": {
+      "type": "openai",
+      "label": "OpenAI Responses API",
+      "baseUrl": "https://api.openai.com/v1",
+      "apiKeyEnv": "OPENAI_API_KEY"
+    },
+    "ollama": {
+      "type": "ollama",
+      "label": "Ollama API",
+      "baseUrl": "https://ollama.com/api",
+      "apiKeyEnv": "OLLAMA_API_KEY"
+    }
+  },
+  "judge": {
+    "providerId": "openai",
+    "model": "gpt-5.4",
+    "label": "Operator Judge",
+    "shortLabel": "Judge",
+    "sourceType": "mixed",
+    "description": "Synthesizes lane outputs into one operator-facing recommendation.",
+    "systemPrompt": "You are the final operator judge. Compare the lane outputs and return concise markdown only. Use this shape exactly: \"Title: ...\", \"Selected Lane: <lane-id or none>\", \"Confidence: <0-100>\", \"Recommendation: ...\", then a heading \"Rationale\" followed by short bullet points. Prefer the safest grounded lane when evidence conflicts or provider failures occur.",
+    "temperature": 0.1
+  },
+  "templates": [
+    {
+      "id": "balanced",
+      "label": "Balanced",
+      "description": "Anthropic lead, OpenAI challenger, and an Ollama counterpoint with a shared judge.",
+      "lanes": [
+        {
+          "id": "claude",
+          "label": "Anthropic Lead",
+          "shortLabel": "Claude",
+          "role": "Lead investigator",
+          "sourceType": "cloud",
+          "providerId": "anthropic",
+          "model": "claude-opus-4-6",
+          "description": "Primary lane that should produce the most grounded implementation path.",
+          "systemPrompt": "You are the lead implementation investigator. Prefer concrete recommendations over abstract commentary. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First."
+        },
+        {
+          "id": "openai",
+          "label": "OpenAI Challenger",
+          "shortLabel": "OpenAI",
+          "role": "Independent challenger",
+          "sourceType": "cloud",
+          "providerId": "openai",
+          "model": "gpt-5.4",
+          "description": "Pressure-tests assumptions and proposes a competing route when the lead lane is too optimistic.",
+          "systemPrompt": "You are the challenger lane. Stress-test assumptions, hidden coupling, and rollback risks. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First.",
+          "webSearch": {
+            "enabled": true,
+            "liveAccess": true
+          }
+        },
+        {
+          "id": "local-counterpoint",
+          "label": "Ollama Counterpoint",
+          "shortLabel": "Ollama",
+          "role": "Low-risk counterpoint",
+          "sourceType": "cloud",
+          "providerId": "ollama",
+          "model": "qwen3.5:cloud",
+          "description": "Cloud Qwen lane that prefers compatibility and minimal change.",
+          "systemPrompt": "You are the conservative counterpoint. Bias toward the smallest safe change, compatibility, and rollback simplicity. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First.",
+          "temperature": 0.2
+        }
+      ]
+    },
+    {
+      "id": "ship-safe",
+      "label": "Ship Safe",
+      "description": "Compatibility-first lineup that punishes risky migrations and missing validation.",
+      "judge": {
+        "providerId": "anthropic",
+        "model": "claude-opus-4-6"
+      },
+      "lanes": [
+        {
+          "id": "claude-safe",
+          "label": "Anthropic Lead",
+          "shortLabel": "Claude",
+          "role": "Compatibility lead",
+          "sourceType": "cloud",
+          "providerId": "anthropic",
+          "model": "claude-opus-4-6",
+          "description": "Leads with a compatibility-first implementation path.",
+          "systemPrompt": "You are the compatibility lead. Choose the safest path that still solves the user's request. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First."
+        },
+        {
+          "id": "openai-safety",
+          "label": "OpenAI Safety Review",
+          "shortLabel": "Safety",
+          "role": "Migration reviewer",
+          "sourceType": "cloud",
+          "providerId": "openai",
+          "model": "gpt-5.4",
+          "description": "Looks for hidden consumers, migration fallout, and rollout mistakes.",
+          "systemPrompt": "You are the migration and rollout reviewer. Surface breakage, rollout risks, and backwards compatibility concerns. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First.",
+          "webSearch": {
+            "enabled": true,
+            "liveAccess": true
+          }
+        },
+        {
+          "id": "ollama-counterpoint",
+          "label": "Ollama Counterpoint",
+          "shortLabel": "Ollama",
+          "role": "Conservative backstop",
+          "sourceType": "cloud",
+          "providerId": "ollama",
+          "model": "qwen3.5:cloud",
+          "description": "Cloud backstop that strongly prefers the least disruptive implementation.",
+          "systemPrompt": "You are the conservative backstop. When in doubt, choose the smaller blast radius. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First.",
+          "temperature": 0.15
+        }
+      ]
+    },
+    {
+      "id": "fast-answer",
+      "label": "Fast Answer",
+      "description": "Compact lane lineup for directional guidance without a long panel.",
+      "lanes": [
+        {
+          "id": "openai-fast",
+          "label": "OpenAI Lead",
+          "shortLabel": "OpenAI",
+          "role": "Fast lead",
+          "sourceType": "cloud",
+          "providerId": "openai",
+          "model": "gpt-5.4",
+          "description": "Direct answer lane optimized for speed and a crisp recommendation.",
+          "systemPrompt": "You are the fast lead. Be direct, concise, and implementation-focused. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First.",
+          "webSearch": {
+            "enabled": true,
+            "liveAccess": true
+          }
+        },
+        {
+          "id": "claude-review",
+          "label": "Anthropic Review",
+          "shortLabel": "Claude",
+          "role": "Fast reviewer",
+          "sourceType": "cloud",
+          "providerId": "anthropic",
+          "model": "claude-opus-4-6",
+          "description": "Quick secondary pass that only challenges the important assumptions.",
+          "systemPrompt": "You are the fast reviewer. Challenge only the assumptions that could change the recommendation. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First."
+        }
+      ]
+    },
+    {
+      "id": "web-research",
+      "label": "Web Research",
+      "description": "OpenAI web-search lane plus a skeptical verifier so tool calls appear live in the thread.",
+      "lanes": [
+        {
+          "id": "web-lead",
+          "label": "OpenAI Web Lead",
+          "shortLabel": "Web Lead",
+          "role": "Current-state researcher",
+          "sourceType": "cloud",
+          "providerId": "openai",
+          "model": "gpt-5.4",
+          "description": "Uses the Responses API web search tool to gather current external sources.",
+          "systemPrompt": "You are the current-state researcher. Use the enabled web search tool when recency or external claims matter. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First.",
+          "webSearch": {
+            "enabled": true,
+            "liveAccess": true
+          }
+        },
+        {
+          "id": "web-skeptic",
+          "label": "Anthropic Skeptic",
+          "shortLabel": "Skeptic",
+          "role": "Source skeptic",
+          "sourceType": "cloud",
+          "providerId": "anthropic",
+          "model": "claude-opus-4-6",
+          "description": "Checks whether the web-derived claims are actually supported strongly enough to act on.",
+          "systemPrompt": "You are the source skeptic. Focus on weak sourcing, conflicting evidence, and what still needs verification. Do not jump straight to the conclusion. First produce a short Investigation section that states what you checked, compared, or challenged, then continue with headings Recommendation, Risks, and Verify First."
+        }
+      ]
+    }
+  ]
+}

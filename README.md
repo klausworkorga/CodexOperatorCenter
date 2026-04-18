@@ -59,14 +59,6 @@ If a configured token is missing, the backend degrades that lane instead of cras
 4. Choose a template and either `demo` or `live`
 5. Start a run and open the operator center
 
-## What changed
-
-- The mock-only replay store was replaced by a real backend
-- The reasoning thread now renders streamed lane output from SSE snapshots
-- Tool calls are displayed in the live thread
-- Template metadata in the UI is sourced from the backend config file
-- The session page exports the backend judge verdict as markdown
-
 ## Verification
 
 - `npm run build`
